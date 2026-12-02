@@ -14,7 +14,7 @@ touching QIDI's own files.
 | Folder | What it is |
 |---|---|
 | [`printer/box_slots.cfg`](printer/box_slots.cfg) | Klipper macros to set/list box slot filament and color (`SET_SLOT_FILAMENT`, `LIST_SLOT_FILAMENTS`, `LIST_FILAMENT_TYPES`) |
-| [`printer/printer.cfg`](printer/printer.cfg) | QIDI's `printer.cfg` with the one added line (`[include box_slots.cfg]` after `[include box.cfg]`), for reference. The printer's auto-saved calibration section is left out |
+| [`printer/printer.cfg`](printer/printer.cfg) | QIDI's `printer.cfg` with the added lines (`[include box_slots.cfg]` after `[include box.cfg]`, and the optional `[skew_correction]`), for reference. The printer's auto-saved calibration section is left out |
 | [`printer/original/printer.cfg`](printer/original/printer.cfg) | QIDI's stock `printer.cfg` without any mods, for comparison and undo (same calibration section left out) |
 | [`dashboard/`](dashboard) | A Fluidd-style dashboard that runs from your PC: status, thermals, control box (slot editor, load/unload/eject, dryer), camera, console, fans/outputs, jobs. Built app in `dashboard/app/` |
 | [`angular/`](angular) | Angular 22 source of the dashboard (build output goes to `dashboard/app/`) |
@@ -47,6 +47,7 @@ Step-by-step instructions are in `README-FIRST.txt` inside the zip. Windows 10/1
 - [Dashboard](docs/dashboard.md)
 - [OrcaSlicer profile and gotchas](docs/orcaslicer.md)
 - [Migrating from QIDI Studio to OrcaSlicer](docs/qidi-studio-to-orca.md)
+- [Skew correction](docs/skew-correction.md) – fix parts that print as parallelograms and tall prints that lean
 - [Machine notes: everything specific to the QIDI Plus 5 + QIDI Box](docs/machine-notes.md) – start here if you pick up this project
 
 ## Tested with

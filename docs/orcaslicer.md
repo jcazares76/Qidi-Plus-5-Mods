@@ -21,6 +21,10 @@ heats the QIDI Box automatically for the spools loaded – Orca has no box tempe
 [box-slot-macros.md](box-slot-macros.md#auto_box_temp--box-temperature-during-a-print). It needs the repo's
 `box_slots.cfg` on the printer (the dashboard's **Set up slot editing** / **Update macros** installs it).
 
+It also clears skew correction before homing (`SET_SKEW CLEAR=1`) and loads the `default` skew profile
+(`SKEW_PROFILE LOAD=default`) after the purge and wipe moves, right before the purge line. It does nothing until
+you've calibrated. See [skew-correction.md](skew-correction.md).
+
 It also **hard-codes the slot mapping** at the very top:
 
 ```gcode

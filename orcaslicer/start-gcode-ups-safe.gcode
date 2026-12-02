@@ -16,6 +16,8 @@ DISABLE_ALL_SENSOR
 M1002 R1
 M107
 CLEAR_PAUSE
+; No skew correction during homing, purge and wipe (they run at the bed edges) - see docs/skew-correction.md
+SET_SKEW CLEAR=1
 G29.0
 SET_PRINT_SUB_STATUS SUB_STATUS=tool_head_reset
 G28
@@ -120,6 +122,8 @@ M109 S[nozzle_temperature_initial_layer]
 ENABLE_ALL_SENSOR
 ; QIDI Box heats to the lowest drying limit of the spools in it (off with PLA) - needs box_slots.cfg
 AUTO_BOX_TEMP
+; Skew correction for the print itself (no-op until a 'default' profile is saved) - see docs/skew-correction.md
+SKEW_PROFILE LOAD=default
 ;===== PRINT_START =====
 ; LAYER_HEIGHT: 0.2
 T[initial_tool]

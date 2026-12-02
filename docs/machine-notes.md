@@ -269,6 +269,11 @@ BOX_STOP_DRYING BOX=<n>
   (drive the touchscreen), `DISABLE_ALL_SENSOR` / `ENABLE_ALL_SENSOR`, `M1002`, `M1004`, `M1006`, `CLEAR_PAUSE`,
   `G29.0`, `MOVE_TO_TRASH`, `EXTRUSION_AND_FLUSH HOTEND=…`, `M109.1` (wait while cooling), `probe samples=1`,
   `Z_TILT_ADJUST`, `G29`.
+- Purge macros (read from `klipper-macros-qd/`, not run yet): `MOVE_TO_TRASH` homes X/Y if needed and parks over
+  the chute (`park_x` 77, `park_y` 338). It does **not** home or raise Z. `EXTRUSION_AND_FLUSH HOTEND=<°C>`, with
+  `enable_box` = 1 only: `MOVE_TO_TRASH`, heats and waits, purges 50 + 60 + 60 mm with fan pulses, then
+  `CLEAR_OOZE` / `CLEAR_FLUSH` (compiled QIDI commands). With `enable_box` 0 it only checks the runout sensor.
+  `WIPE_NOZZLE_DROP` wipes the nozzle at the chute without extruding.
 - Print files are usually `.gcode.3mf` (G-code inside a 3MF with plate thumbnails); `print_stats.plateindex` and
   `virtual_sdcard.plate_index` give the plate. Thumbnails: `.thumbs/<name>/plate_<n>.png` in the `gcodes` root.
 
@@ -331,6 +336,23 @@ Full migration guide: [qidi-studio-to-orca.md](qidi-studio-to-orca.md).
 - Accelerometer: `lis2dw` on the toolhead board (`axes_map: y, z, -x`). Input shaper results are saved in
   `printer.cfg`'s SAVE_CONFIG block.
 - `idle_timeout` is **43200 s (12 h)** – heaters turn off after 12 h idle.
+- Skew correction: optional `[skew_correction]` line in `printer.cfg`; the profile is saved as
+  `[skew_correction default]` in the auto-saved block and loaded by the Orca start G-code after the edge moves
+  (homing, wipe at X −2 / Y 338). See [skew-correction.md](skew-correction.md). `SET_SKEW XZ=` / `YZ=` also work
+  (tested idle) and leave the other planes unchanged.
+- **`skew_correction` works on QIDI's Klipper** (tested idle, Nov 2026): adding `[skew_correction]` and `RESTART` came
+  back `ready`; `GET_CURRENT_SKEW`, `CALC_MEASURED_SKEW` and `SKEW_PROFILE LOAD` all answered. QIDI's copy is an
+  older version **without `get_status`**: it does not appear in `printer.objects.list` and querying it returns `{}`,
+  so check the console (`GET_CURRENT_SKEW`), not Moonraker objects. `SKEW_PROFILE LOAD` with no saved profile just
+  prints `Load failed, unknown profile [default]`.
+- Calibrated with the three-plane model (Dec 2026). XY and XZ were each about 0.1°; YZ was within measuring error,
+  so it was left at 0. `SKEW_PROFILE SAVE=default` + `SAVE_CONFIG` wrote `[skew_correction default]` to the `#*#` block,
+  and Klipper came back `ready`. After the restart `GET_CURRENT_SKEW` reads 0 until `SKEW_PROFILE LOAD=default`, which
+  is expected: Klipper never loads a skew profile by itself. `SAVE_CONFIG` also saved a pending `bed_mesh kamp` profile.
+  QIDI's adaptive mesh leaves one pending after every print, so any `SAVE_CONFIG` writes it too.
+- Check print (Dec 2026, same model and settings, sliced with the repo's Orca profile): `GET_CURRENT_SKEW` after the
+  print showed the profile loaded, so the start G-code's `SKEW_PROFILE LOAD=default` works. The owner checked the
+  corrected print and confirmed it; the measurements weren't recorded.
 - The bed mesh and input shaper are written to the auto-saved block at the end of `printer.cfg` – machine-specific;
   never copy them to another printer.
 
