@@ -290,6 +290,13 @@ Full migration guide: [qidi-studio-to-orca.md](qidi-studio-to-orca.md).
   it in Orca gives `Variable does not exist … [chamber_temperatures]` even if your Orca profile is fixed – pick your
   own printer profile in Orca and discard the project's printer changes.
 - Upload prints to the **`gcodes`** storage, never `config`.
+- **End of print (stock end G-code, Orca and QIDI Studio):** retract 3, lift 3, then `UNLOAD_FILAMENT T=<tool>`
+  with the nozzle still hot over the print, then `G0 X105 Y320`, bed down, `M104 S0`, `PRINT_END`. Owner's
+  report (2026-12): the head stops a while over the part, moves left, ends short of a real park, and oozes
+  everywhere. `PRINT_END` itself doesn't park. The UPS Safe profile now parks over the chute before the unload and
+  cools and wipes there – see [orcaslicer.md](orcaslicer.md#end-g-code-no-ooze-park-over-the-chute).
+  `UNLOAD_FILAMENT` (compiled, with `T=`) is not traced: whether it reheats, where it moves (cutter on the left
+  inferred from `CUT_FILAMENT_1`) and whether it blocks until done is unconfirmed.
 - Orca's sliced metadata lists every filament configured in the project even if unused (0 g); check
   `; filament used [g] =` in the G-code header and the `T<n>` commands to see what's actually used.
 
@@ -407,6 +414,8 @@ Rules that came out of working on this machine:
   the hottest spool in the box, and does Unload use the slot's `max_temp`? Does `LOAD_FILAMENT_CONTROL` accept a
   temperature parameter (e.g. `HOTENDTEMP=`, as `BOX_PRINT_START` does)? (One test each so far.)
   Does Load move the toolhead to the purge/trash position (X/Y were already homed in the test)?
+- `UNLOAD_FILAMENT T=<tool>` at print end: its moves, temperature and whether the G-code after it waits for the
+  box flow to finish. Watch one end of print with the new end G-code and the console open.
 - `RFID_READ`, `READ_RFID`, `INIT_RFID_READ`, `UPDATE_FILAMENT_INFORMATION` – parameters
   and effects not tested.
 - Full-length box drying session (only short start/stop tests so far).

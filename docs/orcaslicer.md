@@ -37,6 +37,36 @@ SAVE_VARIABLE VARIABLE=value_t3 VALUE="'slot3'"
 So Orca filament 1–4 always feed from box slots 1–4 (left to right), no matter how the print was started.
 Order your Orca filament list to match the box. This overrides the slot picker in the dashboard's print dialog.
 
+### End G-code: no ooze, park over the chute
+
+The stock X-Plus 5 end G-code (the same in Orca and QIDI Studio) lifts 3 mm and then runs
+`UNLOAD_FILAMENT` **with the hot nozzle still over the print**. The unload reheats the nozzle to the slot's
+unload temperature and waits there, goes to the cutter on the left, and only after the whole unload does the
+G-code move to the back (X105 Y320). The nozzle is switched off only on the last line, so it oozes over the
+print and the bed the whole time, and the head ends up stopped mid-bed at the back, not over the chute.
+
+The profile's end G-code ([readable copy](../orcaslicer/end-gcode-ups-safe.gcode)) does this instead:
+
+1. Retract 3 mm and lift 3 mm, as before; clear skew correction (the cutter, chute and wiper are at the edges).
+2. `MOVE_TO_TRASH` **first**, so the head is over the chute before anything can ooze.
+3. `UNLOAD_FILAMENT` (cut and pull the filament back into the box), then `M400`.
+4. Nozzle off (`M104 S0`), back over the chute, part fan on until the nozzle is below 170 °C
+   (`TEMPERATURE_WAIT SENSOR=extruder MAXIMUM=170`).
+5. `WIPE_NOZZLE_DROP`: flicks the ooze into the chute and wipes the nozzle on the brush, ending over the chute.
+6. Drop the bed for part removal, then `PRINT_END`.
+
+The toolhead stays parked over the chute (X77 Y338). Nothing here needs `box_slots.cfg`.
+
+**QIDI Studio:** paste the same G-code into **Printer settings → Machine G-code → Machine end G-code** (the
+file has no Orca-only variables).
+
+### Start G-code: no front ooze while heating
+
+After the bed mesh the nozzle heats to print temperature at the front edge (`G0 Y-1`) and oozes there. The
+profile now does that at **X140** (it was X160), the exact spot where the purge line starts, so the ooze is
+swept into the line instead of being dragged across the bed; the purge line runs at **Z0.4** (was Z0.6) so it
+presses that blob down onto the bed.
+
 ### Import
 
 Copy the `.json` into `%APPDATA%\OrcaSlicer\user\default\machine\` (or use **File → Import → Import Configs**),

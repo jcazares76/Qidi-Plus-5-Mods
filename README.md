@@ -18,7 +18,7 @@ touching QIDI's own files.
 | [`printer/original/printer.cfg`](printer/original/printer.cfg) | QIDI's stock `printer.cfg` without any mods, for comparison and undo (same calibration section left out) |
 | [`dashboard/`](dashboard) | A Fluidd-style dashboard that runs from your PC: status, thermals, control box (slot editor, load/unload/eject, dryer), camera, console, fans/outputs, jobs. Built app in `dashboard/app/` |
 | [`angular/`](angular) | Angular 22 source of the dashboard (build output goes to `dashboard/app/`) |
-| [`orcaslicer/`](orcaslicer) | An OrcaSlicer printer profile with a "UPS safe" start G-code (heats one thing at a time to keep startup draw under ~1000 W) |
+| [`orcaslicer/`](orcaslicer) | An OrcaSlicer printer profile with a "UPS safe" start G-code (heats one thing at a time to keep startup draw under ~1000 W) and an end G-code that parks over the chute instead of oozing on the print |
 | [`scripts/package.ps1`](scripts/package.ps1), [`.github/workflows/release.yml`](.github/workflows/release.yml) | Build the download-and-run zip; GitHub publishes it on each version tag (see [docs/releasing.md](docs/releasing.md)) |
 | [`docs/`](docs) | Install steps and everything learned about how the box and firmware work |
 
