@@ -67,6 +67,15 @@ profile now does that at **X140** (it was X160), the exact spot where the purge 
 swept into the line instead of being dragged across the bed; the purge line runs at **Z0.4** (was Z0.6) so it
 presses that blob down onto the bed.
 
+### No tool change before the first layer
+
+Orca runs the change filament G-code once right after the start G-code, even when the "change" is to the tool
+that is already loaded (a sliced file shows `TOOL_CHANGE_START F=1 T=1`). The stock block then cuts the filament,
+unloads and reloads the same slot, purges, wipes on the brush at the back and only then starts the print –
+after the purge stripe has already been drawn. The profile's change filament G-code
+([readable copy](../orcaslicer/change-filament-gcode-ups-safe.gcode)) is wrapped in
+`{if current_extruder != next_extruder} … {endif}`, so it only runs for real colour changes.
+
 ### Import
 
 Copy the `.json` into `%APPDATA%\OrcaSlicer\user\default\machine\` (or use **File → Import → Import Configs**),
