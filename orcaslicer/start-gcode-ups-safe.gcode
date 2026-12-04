@@ -115,7 +115,7 @@ Z_TILT_ADJUST
 SET_PRINT_SUB_STATUS SUB_STATUS=auto_bed_adjust
 G29
 M1002 A1
-G1 X160 Y160 Z10 F20000
+G1 X140 Y160 Z10 F20000
 M1006 Z{10 - ((nozzle_temperature_initial_layer[initial_tool] - 130) / 14 - 5.0) / 100}
 G0 Y-1
 M109 S[nozzle_temperature_initial_layer]
@@ -133,7 +133,7 @@ M141 S[overall_chamber_temperature]
 G4 P3000
 probe samples=1
 G91
-G0 Z0.6 F480
+G0 Z0.4 F480
 G90
 G1 X140 Y1 F20000
 G1 E5 F{filament_max_volumetric_speed[initial_no_support_extruder]/2/2.4053*60}
