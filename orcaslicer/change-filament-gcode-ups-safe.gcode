@@ -1,8 +1,9 @@
 ; OrcaSlicer change filament G-code from 'Qidi X-Plus 5 0.4 nozzle - UPS Safe'
 ; (readable copy of change_filament_gcode in the .json next to this file)
-; Wrapped in {if current_extruder != next_extruder}: Orca also runs this block right after the start G-code
+; Wrapped in an "if current_extruder != next_extruder" guard: Orca also runs this block right after the start G-code
 ; for the first tool (e.g. T1 -> T1), which cut, unloaded, reloaded, purged and wiped the filament the start
 ; G-code had just loaded - see docs/orcaslicer.md#no-tool-change-before-the-first-layer
+; Never put curly or square brackets in these comments: Orca parses its template syntax inside comments too.
 
 {if current_extruder != next_extruder}
 {if max_layer_z + 3 > max_print_height}

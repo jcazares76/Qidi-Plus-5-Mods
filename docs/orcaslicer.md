@@ -82,6 +82,14 @@ Copy the `.json` into `%APPDATA%\OrcaSlicer\user\default\machine\` (or use **Fil
 restart Orca, then set the printer's address under **Printer settings → Connection** (the address is left
 empty in this repo).
 
+## Error: `change_filament_gcode Parsing error at line 90. Expecting tag literal-char`
+
+Orca parses its `{…}` and `[…]` template syntax everywhere in a custom G-code box, comments included. An early
+copy of [change-filament-gcode-ups-safe.gcode](../orcaslicer/change-filament-gcode-ups-safe.gcode) mentioned the
+`if` guard in its header comment with the braces written out, so pasting the whole file opened a second `if`
+that was never closed and the parser hit the end of the text (line 90) still waiting for it. The header no
+longer uses brackets. Keep comments in pasted G-code free of `{ } [ ]`.
+
 ## Error: `Variable does not exist … [chamber_temperatures]`
 
 ```
