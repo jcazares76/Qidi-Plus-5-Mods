@@ -115,28 +115,51 @@ Z_TILT_ADJUST
 SET_PRINT_SUB_STATUS SUB_STATUS=auto_bed_adjust
 G29
 M1002 A1
-G1 X140 Y160 Z10 F20000
+G1 Z10 F600
+; Final nozzle heat over the chute, not the bed: whatever oozes while it heats drops into the bin
+MOVE_TO_TRASH
 M1006 Z{10 - ((nozzle_temperature_initial_layer[initial_tool] - 130) / 14 - 5.0) / 100}
-G0 Y-1
 M109 S[nozzle_temperature_initial_layer]
 ENABLE_ALL_SENSOR
 ; QIDI Box heats to the lowest drying limit of the spools in it (off with PLA) - needs box_slots.cfg
 AUTO_BOX_TEMP
-; Skew correction for the print itself (no-op until a 'default' profile is saved) - see docs/skew-correction.md
-SKEW_PROFILE LOAD=default
 ;===== PRINT_START =====
 ; LAYER_HEIGHT: 0.2
 T[initial_tool]
 M140 S[bed_temperature_initial_layer_single]
 M104 S[nozzle_temperature_initial_layer]
 M141 S[overall_chamber_temperature]
+M109 S[nozzle_temperature_initial_layer]
+; Refill the nozzle into the chute, retract 1 mm so it stops oozing, part fan stiffens the hanging strand
+M83
+G1 E8 F150
+G1 E-1 F1800
+M106 S255
 G4 P3000
+; Same strokes as WIPE_NOZZLE_DROP: flick the strand into the chute, wipe on the brush, leave past it
+M204 S10000
+G1 X109 F10000
+G1 X95 F6000
+G1 X109 F10000
+G1 X95 F6000
+G1 X123 F12000
+G1 X110
+G1 X123
+G1 X110
+G1 X123
+G1 X110
+G1 X140
+M106 S0
+; Skew correction for the print itself - no-op until a default profile is saved - see docs/skew-correction.md
+SKEW_PROFILE LOAD=default
+; Straight to the start of the purge line, probe there, then draw the line
+G1 X140 Y-1 F20000
 probe samples=1
 G91
 G0 Z0.4 F480
 G90
 G1 X140 Y1 F20000
-G1 E5 F{filament_max_volumetric_speed[initial_no_support_extruder]/2/2.4053*60}
+G1 E6 F{filament_max_volumetric_speed[initial_no_support_extruder]/2/2.4053*60}
 G1 X180 E20 F{filament_max_volumetric_speed[initial_no_support_extruder]/2/2.4053*60}
 G1 Z1 F480
 SET_PRINT_MAIN_STATUS MAIN_STATUS=printing

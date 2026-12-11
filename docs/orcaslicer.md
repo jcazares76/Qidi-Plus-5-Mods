@@ -60,12 +60,21 @@ The toolhead stays parked over the chute (X77 Y338). Nothing here needs `box_slo
 **QIDI Studio:** paste the same G-code into **Printer settings → Machine G-code → Machine end G-code** (the
 file has no Orca-only variables).
 
-### Start G-code: no front ooze while heating
+### Start G-code: final heat over the chute, wipe, then the purge line
 
-After the bed mesh the nozzle heats to print temperature at the front edge (`G0 Y-1`) and oozes there. The
-profile now does that at **X140** (it was X160), the exact spot where the purge line starts, so the ooze is
-swept into the line instead of being dragged across the bed; the purge line runs at **Z0.4** (was Z0.6) so it
-presses that blob down onto the bed.
+The nozzle waits at 150 °C through the bed mesh and then has to heat to print temperature. The stock profile does
+that final heat at the front edge of the bed (`G0 Y-1`), so the nozzle oozes there; the strand curls up, sticks
+to the nozzle and gets dragged into the purge line and the first layer (owner's report, 2026-12). The profile now:
+
+1. After the mesh, lifts to Z10 and parks over the chute (`MOVE_TO_TRASH`); the final heat (`M109`),
+   `AUTO_BOX_TEMP` and the first tool select all happen there, so whatever oozes drops into the bin.
+2. Pushes 8 mm through the nozzle into the chute (refills what oozed out while heating), retracts 1 mm so it stops
+   oozing, and runs the part fan for 3 s to stiffen the hanging strand.
+3. Wipes with the same strokes as `WIPE_NOZZLE_DROP` (flick into the chute, wipe on the brush), part fan off.
+4. Loads the skew profile, goes straight to X140 Y-1, probes there and draws the purge line at Z0.4 from X140 to
+   X180 (the first push is 6 mm instead of 5 to take up the 1 mm retract).
+
+The only waits left are the nozzle heat, over the chute, and the 3 s fan dwell before the wipe.
 
 ### No tool change before the first layer
 
