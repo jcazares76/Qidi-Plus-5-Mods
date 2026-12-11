@@ -297,6 +297,10 @@ Full migration guide: [qidi-studio-to-orca.md](qidi-studio-to-orca.md).
   cools and wipes there – see [orcaslicer.md](orcaslicer.md#end-g-code-no-ooze-park-over-the-chute).
   `UNLOAD_FILAMENT` (compiled, with `T=`) is not traced: whether it reheats, where it moves (cutter on the left
   inferred from `CUT_FILAMENT_1`) and whether it blocks until done is unconfirmed.
+- **Start-of-print ooze (2026-12, owner's report):** with the final nozzle heat at the front edge of the bed, the
+  nozzle oozes and the strand curls up and sticks to the nozzle. The UPS Safe start G-code now does the final heat
+  over the chute, primes 8 mm, retracts 1 mm, wipes (same strokes as `WIPE_NOZZLE_DROP`) and then goes straight to
+  the purge line. `MOVE_TO_TRASH` from mid-bed goes to Y308 first, then X77, then Y338. Not yet confirmed on a print.
 - **Orca runs `change_filament_gcode` for the first tool** right after the start G-code (seen in a sliced file:
   `T1` in the start G-code, then `TOOL_CHANGE_START F=1 T=1`, `CUT_FILAMENT`, `UNLOAD_T1`, `T1`, purge, back wipe
   before layer 1). Guard the block with `{if current_extruder != next_extruder}`.
